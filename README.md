@@ -1,10 +1,9 @@
-# Cornerstone LMS Viewer
+# React App Skeleton
 
-A fresh React demo for an LMS-oriented DICOM teaching viewer using Cornerstone3D.
+Minimal Vite + React branch scaffold for the next implementation.
 
-Initial direction:
+## Scripts
 
-- Local DICOM upload/import for study purpose.
-- In-app rendering with Cornerstone3D.
-- MUI v5 clinical desktop UI.
-- No PACS/cloud dependency for the first demo.
+- `npm run dev` starts the local development server.
+- `npm run build` creates a production build.
+- `npm run preview` serves the production build locally.

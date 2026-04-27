@@ -1,0 +1,5 @@
+- main [ref=e3]:
+  - region "Ready for the new implementation" [ref=e4]:
+    - paragraph [ref=e5]: React skeleton
+    - heading "Ready for the new implementation" [level=1] [ref=e6]
+    - paragraph [ref=e7]: This branch has been reset to a minimal Vite React starter while the next app is designed and built.
