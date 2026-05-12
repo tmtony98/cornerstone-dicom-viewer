@@ -1,11 +1,12 @@
 import {
   Alert,
   AppBar,
-  Avatar,
   Box,
   Button,
+  Chip,
   CircularProgress,
   Grid,
+  Paper,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
@@ -13,6 +14,8 @@ import {
   Typography,
 } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
+import FactCheckIcon from '@mui/icons-material/FactCheck';
+import ImageSearchIcon from '@mui/icons-material/ImageSearch';
 import SchoolIcon from '@mui/icons-material/School';
 import { useEffect, useRef, useState } from 'react';
 import CaseInfoPanel from '../case/CaseInfoPanel.jsx';
@@ -101,17 +104,25 @@ export default function AppShell() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        bgcolor: 'background.default',
+        background:
+          'radial-gradient(circle at 10% -10%, rgba(103, 232, 249, 0.12), transparent 32%), #0a0f1a',
+      }}
+    >
       <AppBar
         position="static"
         elevation={0}
         sx={{
-          bgcolor: 'rgba(15, 23, 42, 0.96)',
+          bgcolor: 'rgba(10, 15, 26, 0.92)',
           borderBottom: '1px solid',
           borderColor: 'divider',
+          backdropFilter: 'blur(12px)',
         }}
       >
-        <Toolbar sx={{ minHeight: 72 }}>
+        <Toolbar sx={{ minHeight: 72, px: { xs: 2, md: 3 } }}>
           <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexGrow: 1 }}>
             <Box
               sx={{
@@ -119,7 +130,7 @@ export default function AppShell() {
                 height: 40,
                 display: 'grid',
                 placeItems: 'center',
-                borderRadius: 1,
+                borderRadius: 1.5,
                 bgcolor: 'primary.main',
                 color: 'primary.contrastText',
               }}
@@ -128,15 +139,15 @@ export default function AppShell() {
             </Box>
             <Box>
               <Typography variant="h6" sx={{ lineHeight: 1.15 }}>
-                DICOM Teaching Viewer
+                DICOM Review Workspace
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Local study import powered by Cornerstone3D
+                Upload, view, and inspect parsed study data locally
               </Typography>
             </Box>
           </Stack>
 
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ display: { xs: 'none', sm: 'flex' } }}>
             <Button
               variant="contained"
               startIcon={<UploadFileIcon />}
@@ -144,24 +155,45 @@ export default function AppShell() {
             >
               Import DICOM
             </Button>
-            <Avatar sx={{ bgcolor: 'secondary.main', color: '#052e16', fontWeight: 800 }}>
-              LMS
-            </Avatar>
           </Stack>
         </Toolbar>
       </AppBar>
 
-      <Box component="main" sx={{ p: 3 }}>
-        <Grid container spacing={3}>
-          <Grid item xs={3.5}>
-            <Stack spacing={3}>
-              <DicomImportPanel ref={importPanelRef} onFilesChange={handleFilesChange} />
-           
+      <Box component="main" sx={{ p: { xs: 2, md: 3 }, maxWidth: 1800, mx: 'auto' }}>
+        <Stack spacing={2.5}>
+        
+
+          <Grid container spacing={2.5} alignItems="stretch">
+            <Grid item xs={12} lg={3}>
+              <Stack spacing={2.5} sx={{ position: { lg: 'sticky' }, top: 24 }}>
+                <DicomImportPanel ref={importPanelRef} onFilesChange={handleFilesChange} />
+                <Button
+                  variant="contained"
+                  startIcon={<UploadFileIcon />}
+                  onClick={() => importPanelRef.current?.openFilePicker()}
+                  sx={{ display: { sm: 'none' } }}
+                >
+                  Import DICOM
+                </Button>
             </Stack>
           </Grid>
-          <Grid item xs={5.5}>
-            <Stack spacing={1.5}>
-              <Stack direction="row" justifyContent="space-between" alignItems="center">
+            <Grid item xs={12} lg={6}>
+              <Stack spacing={1.5}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 1.5,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: 'rgba(17, 24, 39, 0.74)',
+                }}
+              >
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
+                  justifyContent="space-between"
+                  alignItems={{ xs: 'flex-start', sm: 'center' }}
+                  spacing={1.5}
+                >
                 <Box>
                   <Typography variant="h6">
                     {viewerMode === 'mpr' ? 'Multiplanar viewer' : 'Stack viewer'}
@@ -169,7 +201,7 @@ export default function AppShell() {
                   <Typography variant="body2" color="text.secondary">
                     {viewerMode === 'mpr'
                       ? 'Axial, sagittal, and coronal volume reconstruction'
-                      : 'Single viewport slice review with scroll, zoom, and pan'}
+                    : 'Single viewport slice review with scroll, zoom, and pan'}
                   </Typography>
                 </Box>
                 <ToggleButtonGroup
@@ -186,6 +218,7 @@ export default function AppShell() {
                   <ToggleButton value="mpr">MPR</ToggleButton>
                 </ToggleButtonGroup>
               </Stack>
+              </Paper>
               {metadataLoading ? (
                 <Alert icon={<CircularProgress size={18} />} severity="info">
                   Reading DICOM metadata
@@ -199,15 +232,18 @@ export default function AppShell() {
               <ImportedImageTable files={metadata?.files || []} />
             </Stack>
           </Grid>
-          <Grid item xs={3}>
-            <CaseInfoPanel
-              metadata={metadata}
-              errors={metadataErrors}
-              selectedCase={selectedCase}
-              onSaveCase={handleSaveCase}
-            />
+            <Grid item xs={12} lg={3}>
+              <Box sx={{ position: { lg: 'sticky' }, top: 24 }}>
+                <CaseInfoPanel
+                  metadata={metadata}
+                  errors={metadataErrors}
+                  selectedCase={selectedCase}
+                  onSaveCase={handleSaveCase}
+                />
+              </Box>
+            </Grid>
           </Grid>
-        </Grid>
+        </Stack>
       </Box>
     </Box>
   );

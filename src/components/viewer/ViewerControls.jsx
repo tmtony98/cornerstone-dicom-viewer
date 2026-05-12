@@ -35,6 +35,7 @@ export default function ViewerControls({
         backdropFilter: 'blur(8px)',
         px: 1.5,
         py: 1,
+        overflow: 'hidden',
       }}
       onPointerDown={(event) => event.stopPropagation()}
       onPointerMove={(event) => event.stopPropagation()}
@@ -42,7 +43,7 @@ export default function ViewerControls({
       onPointerCancel={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
     >
-      <Stack direction="row" spacing={1.5} alignItems="center">
+      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
         <Tooltip title="Previous image">
           <span>
             <IconButton
@@ -62,7 +63,7 @@ export default function ViewerControls({
           disabled={disabled || !hasStack}
           onChange={(_, value) => onIndexChange(Number(value))}
           size="small"
-          sx={{ flexGrow: 1 }}
+          sx={{ flex: '1 1 180px', minWidth: 120 }}
         />
 
         <Tooltip title="Next image">
@@ -112,8 +113,8 @@ export default function ViewerControls({
         <Typography
           variant="caption"
           sx={{
-            minWidth: 132,
-            textAlign: 'right',
+            flex: '0 0 auto',
+            ml: 'auto',
             color: 'text.secondary',
             fontVariantNumeric: 'tabular-nums',
           }}

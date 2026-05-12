@@ -1,19 +1,19 @@
 import {
   Alert,
   Box,
-  Button,
   Card,
   CardContent,
   Chip,
   Divider,
+  Paper,
   Stack,
-  TextField,
   Typography,
 } from '@mui/material';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import BiotechIcon from '@mui/icons-material/Biotech';
+import EventNoteIcon from '@mui/icons-material/EventNote';
+import GridOnIcon from '@mui/icons-material/GridOn';
 import PersonIcon from '@mui/icons-material/Person';
-import SaveIcon from '@mui/icons-material/Save';
 import StorageIcon from '@mui/icons-material/Storage';
 import { useEffect, useMemo, useState } from 'react';
 import { formatBytes } from '../../lib/dicom/metadata.js';
@@ -22,14 +22,48 @@ const EMPTY_ERRORS = [];
 
 function DetailRow({ label, value }) {
   return (
-    <Stack direction="row" justifyContent="space-between" spacing={2}>
+    <Stack
+      direction="row"
+      justifyContent="space-between"
+      spacing={2}
+      sx={{
+        py: 0.75,
+        borderBottom: '1px solid',
+        borderColor: 'rgba(148, 163, 184, 0.1)',
+        '&:last-of-type': { borderBottom: 0 },
+      }}
+    >
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
-      <Typography variant="body2" sx={{ textAlign: 'right', maxWidth: 230 }} noWrap>
+      <Typography
+        variant="body2"
+        sx={{ textAlign: 'right', maxWidth: 230, fontWeight: 700 }}
+        noWrap
+      >
         {value || '—'}
       </Typography>
     </Stack>
+  );
+}
+
+function MetadataSection({ title, icon, children }) {
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        p: 1.5,
+        border: '1px solid',
+        borderColor: 'divider',
+        bgcolor: 'rgba(15, 23, 42, 0.52)',
+      }}
+    >
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+        {icon}
+        <Typography variant="subtitle2">{title}</Typography>
+      </Stack>
+      {children}
+    </Paper>
   );
 }
 
@@ -48,20 +82,14 @@ export default function CaseInfoPanel({
     return metadata.studyDescription || metadata.seriesDescription || 'Untitled DICOM case';
   }, [hasStudy, metadata]);
   const [title, setTitle] = useState('');
-  const [objective, setObjective] = useState('');
-  const [notes, setNotes] = useState('');
 
   useEffect(() => {
     if (selectedCase) {
       setTitle(selectedCase.title || '');
-      setObjective(selectedCase.objective || '');
-      setNotes(selectedCase.notes || '');
       return;
     }
 
     setTitle(defaultTitle);
-    setObjective('');
-    setNotes('');
   }, [defaultTitle, selectedCase]);
 
   return (
@@ -71,9 +99,9 @@ export default function CaseInfoPanel({
           <Stack direction="row" spacing={1.25} alignItems="center">
             <AssignmentIcon color="primary" />
             <Box>
-              <Typography variant="h6">Teaching case</Typography>
+              <Typography variant="h6">Parsed DICOM data</Typography>
               <Typography variant="body2" color="text.secondary">
-                Local LMS case context
+                Patient, study, and image attributes
               </Typography>
             </Box>
           </Stack>
@@ -91,10 +119,10 @@ export default function CaseInfoPanel({
 
           <Box>
             <Typography variant="overline" color="text.secondary">
-              Case title
+              Study label
             </Typography>
             <Typography variant="h6" sx={{ mt: 0.25 }}>
-              {hasStudy ? title || defaultTitle : 'No case imported'}
+              {hasStudy ? title || defaultTitle : 'No DICOM imported'}
             </Typography>
           </Box>
 
@@ -112,30 +140,37 @@ export default function CaseInfoPanel({
             />
             <Chip
               icon={<PersonIcon />}
-              label={`${metadata?.patientCount || 0} patient`}
+              label={`${metadata?.patientCount || 0} patient${metadata?.patientCount === 1 ? '' : 's'}`}
               variant="outlined"
             />
           </Stack>
 
-          <Divider />
-
-          <Stack spacing={1.25}>
-            <DetailRow label="Patient" value={metadata?.patientName} />
+          <MetadataSection title="Patient" icon={<PersonIcon color="primary" fontSize="small" />}>
+            <DetailRow label="Name" value={metadata?.patientName} />
             <DetailRow label="Patient ID" value={metadata?.patientId} />
-            <DetailRow label="Sex / DOB" value={[metadata?.patientSex, metadata?.patientBirthDate].filter(Boolean).join(' / ')} />
-            <DetailRow label="Study date" value={[metadata?.studyDate, metadata?.studyTime].filter(Boolean).join(' ')} />
+            <DetailRow
+              label="Sex / DOB"
+              value={[metadata?.patientSex, metadata?.patientBirthDate].filter(Boolean).join(' / ')}
+            />
+          </MetadataSection>
+
+          <MetadataSection title="Study" icon={<EventNoteIcon color="primary" fontSize="small" />}>
+            <DetailRow
+              label="Date / Time"
+              value={[metadata?.studyDate, metadata?.studyTime].filter(Boolean).join(' ')}
+            />
             <DetailRow label="Accession" value={metadata?.accessionNumber} />
             <DetailRow label="Body part" value={metadata?.bodyPart} />
             <DetailRow label="Series" value={metadata?.seriesDescription} />
-            <DetailRow label="Matrix" value={metadata?.rows && metadata?.columns ? `${metadata.rows} x ${metadata.columns}` : ''} />
+          </MetadataSection>
+
+          <MetadataSection title="Image geometry" icon={<GridOnIcon color="primary" fontSize="small" />}>
+            <DetailRow
+              label="Matrix"
+              value={metadata?.rows && metadata?.columns ? `${metadata.rows} x ${metadata.columns}` : ''}
+            />
             <DetailRow label="Total size" value={formatBytes(metadata?.totalBytes)} />
-          </Stack>
-
-          <Divider />
-
-         
-
-         
+          </MetadataSection>
         </Stack>
       </CardContent>
     </Card>

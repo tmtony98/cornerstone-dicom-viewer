@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   CardContent,
+  Chip,
   Divider,
   IconButton,
   List,
@@ -13,6 +14,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
+import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
 
@@ -70,10 +72,15 @@ const DicomImportPanel = forwardRef(function DicomImportPanel({ onFilesChange },
     <Card variant="outlined" sx={{ height: '100%' }}>
       <CardContent sx={{ p: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ p: 2.5 }}>
-          <Typography variant="h6">Import DICOM study</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Select local DICOM files for teaching review.
-          </Typography>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1.5}>
+            <Box>
+              <Typography variant="h6">Import DICOM study</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                Add local `.dcm` or `.dicom` files.
+              </Typography>
+            </Box>
+            <Chip label="Local" color="primary" size="small" />
+          </Stack>
         </Box>
 
         <Divider />
@@ -91,21 +98,34 @@ const DicomImportPanel = forwardRef(function DicomImportPanel({ onFilesChange },
           }}
           sx={{
             m: 2.5,
-            minHeight: 220,
+            minHeight: 210,
             display: 'grid',
             placeItems: 'center',
             border: '1px dashed',
             borderColor: dragActive ? 'primary.main' : 'divider',
             borderRadius: 2,
-            bgcolor: dragActive ? 'rgba(56, 189, 248, 0.08)' : 'rgba(15, 23, 42, 0.55)',
+            bgcolor: dragActive ? 'rgba(103, 232, 249, 0.1)' : 'rgba(2, 6, 23, 0.34)',
+            transition: 'border-color 160ms ease, background-color 160ms ease',
           }}
         >
           <Stack spacing={1.5} alignItems="center" textAlign="center">
-            <UploadFileIcon color="primary" sx={{ fontSize: 44 }} />
+            <Box
+              sx={{
+                width: 58,
+                height: 58,
+                display: 'grid',
+                placeItems: 'center',
+                borderRadius: 2,
+                bgcolor: 'rgba(103, 232, 249, 0.12)',
+                color: 'primary.main',
+              }}
+            >
+              <UploadFileIcon sx={{ fontSize: 34 }} />
+            </Box>
             <Box>
               <Typography fontWeight={700}>Drop DICOM files here</Typography>
               <Typography variant="body2" color="text.secondary">
-                Files ending in `.dcm` or `.dicom` are accepted.
+                Multiple files can be imported as one stack.
               </Typography>
             </Box>
             <Button variant="contained" startIcon={<FolderOpenIcon />} onClick={openFilePicker}>
@@ -122,8 +142,14 @@ const DicomImportPanel = forwardRef(function DicomImportPanel({ onFilesChange },
           </Stack>
         </Box>
 
-        <Stack direction="row" spacing={2} sx={{ px: 2.5, pb: 2 }} color="text.secondary">
-          <Typography variant="body2">{files.length} files</Typography>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          spacing={2}
+          sx={{ px: 2.5, pb: 2 }}
+          color="text.secondary"
+        >
+          <Typography variant="body2">{files.length} files selected</Typography>
           <Typography variant="body2">{formatSize(totalSize)}</Typography>
         </Stack>
 
@@ -138,12 +164,19 @@ const DicomImportPanel = forwardRef(function DicomImportPanel({ onFilesChange },
             files.map((file) => (
               <ListItem
                 key={getFileKey(file)}
+                dense
                 secondaryAction={
                   <IconButton edge="end" onClick={() => removeFile(file)}>
                     <DeleteIcon />
                   </IconButton>
                 }
+                sx={{
+                  borderBottom: '1px solid',
+                  borderColor: 'rgba(148, 163, 184, 0.1)',
+                  '&:last-of-type': { borderBottom: 0 },
+                }}
               >
+                <InsertDriveFileIcon color="primary" fontSize="small" sx={{ mr: 1.25 }} />
                 <ListItemText
                   primary={file.name}
                   secondary={formatSize(file.size)}
