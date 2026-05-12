@@ -16,7 +16,6 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import SchoolIcon from '@mui/icons-material/School';
 import { useEffect, useRef, useState } from 'react';
 import CaseInfoPanel from '../case/CaseInfoPanel.jsx';
-import CaseLibraryPanel from '../case/CaseLibraryPanel.jsx';
 import ImportedImageTable from '../case/ImportedImageTable.jsx';
 import DicomImportPanel from '../import/DicomImportPanel.jsx';
 import CornerstoneViewport from '../viewer/CornerstoneViewport.jsx';
@@ -157,11 +156,7 @@ export default function AppShell() {
           <Grid item xs={3.5}>
             <Stack spacing={3}>
               <DicomImportPanel ref={importPanelRef} onFilesChange={handleFilesChange} />
-              <CaseLibraryPanel
-                cases={savedCases}
-                onSelectCase={handleSelectCase}
-                onDeleteCase={handleDeleteCase}
-              />
+           
             </Stack>
           </Grid>
           <Grid item xs={5.5}>

@@ -133,51 +133,9 @@ export default function CaseInfoPanel({
 
           <Divider />
 
-          <TextField
-            label="Case title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            disabled={!hasStudy}
-            fullWidth
-          />
+         
 
-          <TextField
-            label="Learning objective"
-            value={objective}
-            onChange={(event) => setObjective(event.target.value)}
-            placeholder="Example: Identify key CT findings and correlate with clinical presentation."
-            multiline
-            minRows={3}
-            disabled={!hasStudy}
-            fullWidth
-          />
-
-          <TextField
-            label="Instructor notes"
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            placeholder="Add teaching notes for this local demo case."
-            multiline
-            minRows={4}
-            disabled={!hasStudy}
-            fullWidth
-          />
-
-          <Button
-            variant="contained"
-            startIcon={<SaveIcon />}
-            disabled={!hasStudy}
-            onClick={() =>
-              onSaveCase?.({
-                title: title || defaultTitle,
-                objective,
-                notes,
-                metadata,
-              })
-            }
-          >
-            Save teaching case
-          </Button>
+         
         </Stack>
       </CardContent>
     </Card>
